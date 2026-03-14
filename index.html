@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>系统集成项目管理工程师（中级）备考进度</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+<style>
+  body { background: #f0f4f8; }
+  .progress-bar { transition: width 0.5s ease; }
+</style>
+</head>
+<body class="min-h-screen py-4 px-3 sm:py-8 sm:px-4">
+<div class="max-w-2xl mx-auto">
+
+  <!-- 标题 -->
+  <div class="text-center mb-6 sm:mb-8">
+    <h1 class="text-xl sm:text-2xl font-bold text-gray-800 mb-1">
+      <i class="fa fa-book"></i> 系统集成项目管理工程师（中级）
+    </h1>
+    <p class="text-gray-500 text-sm">备考进度追踪</p>
+  </div>
+
+  <!-- 倒计时 -->
+  <div class="bg-white rounded-xl shadow p-4 sm:p-6 mb-4 sm:mb-6">
+    <div class="flex justify-between items-center mb-2">
+      <span class="text-gray-600 font-medium text-sm sm:text-base">
+        <i class="fa fa-clock-o"></i> 考试倒计时
+      </span>
+      <span id="exam-date" class="text-xs sm:text-sm text-gray-400">2026年5月22日</span>
+    </div>
+    <div class="text-center my-3 sm:my-4">
+      <span id="days-left" class="text-4xl sm:text-5xl font-bold text-blue-600">--</span>
+      <span class="text-gray-500 text-lg ml-1">天</span>
+    </div>
+    <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+      <div id="time-bar" class="progress-bar bg-blue-500 h-3 rounded-full" style="width:0%"></div>
+    </div>
+    <p id="time-text" class="text-xs text-gray-400 mt-2 text-right"></p>
+  </div>
+
+  <!-- 学习进度 -->
+  <div class="bg-white rounded-xl shadow p-4 sm:p-6 mb-4 sm:mb-6">
+    <div class="flex justify-between items-center mb-3">
+      <span class="text-gray-600 font-medium">
+        <i class="fa fa-line-chart"></i> 学习进度
+      </span>
+      <span id="progress-text" class="text-sm font-bold text-green-600">0 / 24</span>
+    </div>
+    <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+      <div id="study-bar" class="progress-bar bg-green-500 h-4 rounded-full" style="width:0%"></div>
+    </div>
+    <p id="study-percent" class="text-xs text-gray-400 mt-2 text-right">0%</p>
+  </div>
+
+  <!-- 章节列表 -->
+  <div class="bg-white rounded-xl shadow p-4 sm:p-6">
+    <h2 class="text-gray-600 font-medium mb-4">
+      <i class="fa fa-list-ol"></i> 章节任务
+    </h2>
+    <ul id="chapter-list" class="space-y-2"></ul>
+  </div>
+
+  <p class="text-center text-xs text-gray-300 mt-8">加油，你一定能过 💪</p>
+</div>
+
+<script>
+const EXAM_DATE = new Date('2026-05-22T00:00:00');
+const START_DATE = new Date('2026-03-14T00:00:00');
+const STORAGE_KEY = 'exam_chapters';
+const CHAPTERS = [
+  '信息化发展',
+  '信息技术发展',
+  '信息系统治理',
+  '信息系统管理',
+  '信息系统工程',
+  '项目管理概论',
+  '项目立项管理',
+  '项目整合管理',
+  '项目范围管理',
+  '项目进度管理',
+  '项目成本管理',
+  '项目质量管理',
+  '项目资源管理',
+  '项目沟通管理',
+  '项目风险管理',
+  '项目采购管理',
+  '项目干系人管理',
+  '项目绩效域',
+  '配置与变更管理',
+  '高级项目管理',
+  '项目管理科学基础',
+  '组织通用治理',
+  '组织通用管理',
+  '法律法规与标准规范',
+];
+
+// 读取/保存状态
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// 更新倒计时
+function updateCountdown() {
+  const now = new Date();
+  const total = Math.ceil((EXAM_DATE - START_DATE) / 86400000);
+  const left = Math.max(0, Math.ceil((EXAM_DATE - now) / 86400000));
+  const passed = total - left;
+  const pct = Math.min(100, (passed / total) * 100);
+
+  document.getElementById('days-left').textContent = left;
+  document.getElementById('time-bar').style.width = pct.toFixed(1) + '%';
+  document.getElementById('time-text').textContent =
+    `已过 ${passed} 天 / 共 ${total} 天（${pct.toFixed(1)}%）`;
+}
+
+// 更新学习进度
+function updateProgress() {
+  const state = loadState();
+  const done = CHAPTERS.filter((_, i) => state[i]).length;
+  const pct = ((done / CHAPTERS.length) * 100).toFixed(1);
+
+  document.getElementById('progress-text').textContent = `${done} / ${CHAPTERS.length}`;
+  document.getElementById('study-bar').style.width = pct + '%';
+  document.getElementById('study-percent').textContent = pct + '%';
+}
+
+// 渲染章节列表
+function renderChapters() {
+  const list = document.getElementById('chapter-list');
+  const state = loadState();
+  list.innerHTML = '';
+
+  CHAPTERS.forEach((name, i) => {
+    const done = !!state[i];
+    const li = document.createElement('li');
+    li.className = 'flex items-center justify-between py-3 px-3 rounded-lg hover:bg-gray-50 active:bg-gray-100 ' +
+      (done ? 'bg-green-50' : '');
+
+    li.innerHTML = `
+      <span class="flex items-center gap-2 text-sm sm:text-base ${done ? 'text-green-700 line-through' : 'text-gray-700'}">
+        <span class="text-xs text-gray-400 w-6 text-right shrink-0">${i + 1}.</span>
+        ${name}
+      </span>
+      <button onclick="toggleChapter(${i})"
+        class="px-4 py-2 rounded-md text-sm font-medium transition shrink-0 ml-2 min-w-[52px]
+        ${done
+          ? 'bg-green-500 text-white hover:bg-red-400 active:bg-red-500'
+          : 'bg-gray-200 text-gray-500 hover:bg-green-500 hover:text-white active:bg-green-600 active:text-white'}">
+        ${done ? '<i class="fa fa-check"></i> OK' : 'OK'}
+      </button>`;
+    list.appendChild(li);
+  });
+}
+
+function toggleChapter(i) {
+  const state = loadState();
+  state[i] = !state[i];
+  saveState(state);
+  renderChapters();
+  updateProgress();
+}
+
+// 初始化
+updateCountdown();
+renderChapters();
+updateProgress();
+setInterval(updateCountdown, 60000);
+</script>
+</body>
+</html>
